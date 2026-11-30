@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>mint. · join the waitlist</title><meta name="theme-color" content="#62eab3">
+<meta name="description" content="mint. launches January 1, 2027. Join the waitlist.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f4a3d;background:linear-gradient(160deg,#d4fcea,#93f0d0 45%,#86dff2);display:flex;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 16px 40px}
+.w{width:100%;max-width:520px}h1{font-size:56px;margin:10px 0 0;text-align:center;color:#fff;text-shadow:0 2px 6px #0a4a3b,0 0 14px #fff8}
+.sub{text-align:center;margin:4px 0 20px;font-size:17px}
+.card{background:#ffffffe6;border:2px solid #fff;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 4px 16px #0a4a3b22}
+#cd{display:flex;gap:10px;justify-content:center}#cd div{flex:1;text-align:center;background:linear-gradient(#e4fff4,#62eab3);border:1px solid #1ea883;border-radius:12px;padding:10px 0}
+#cd b{display:block;font-size:28px}#cd small{font-size:12px;color:#0a4a3b}
+label{display:block;font-size:13px;color:#4f8a7c;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 14px;border:1px solid #a9ecdc;border-radius:12px;background:#fff;color:#0f4a3d}input:focus{outline:0;border-color:#27c98f;box-shadow:0 0 0 3px #62eab355}
+button,.btn{font:inherit;font-weight:bold;cursor:pointer;color:#0a4a3b;border:1px solid #1ea883;border-radius:999px;padding:11px 22px;background:linear-gradient(#e4fff4,#62eab3 48%,#27c98f 52%,#40dccb);text-decoration:none;display:inline-block}
+.full{width:100%;margin-top:16px}#msg{margin-top:12px;text-align:center;font-weight:bold}.bad{color:#c0262d}.hp{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+.stats{display:flex;gap:10px}.stats div{flex:1;text-align:center;background:#e4fff4;border-radius:12px;padding:10px}.stats b{display:block;font-size:26px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:14px 0 4px}.bars i{flex:1;background:linear-gradient(#62eab3,#27c98f);border-radius:4px 4px 0 0;min-height:2px}
+.bl{display:flex;justify-content:space-between;font-size:11px;color:#4f8a7c}
+.list{max-height:340px;overflow:auto;margin-top:10px}.r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #a9ecdc;font-size:14px}.r span{min-width:0;overflow:hidden;text-overflow:ellipsis}.r small{color:#4f8a7c;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style></head><body><div class="w">
+<h1>mint.</h1>
+<div id="pub">
+ <p class="sub">launching <b>january 1, 2027</b></p>
+ <div class="card"><div id="cd"></div><div id="go" hidden style="text-align:center"><b style="font-size:20px">mint. is live!</b><br><br><a class="btn" href="./">open mint.</a></div></div>
+ <form id="f" class="card" autocomplete="on"><b style="font-size:18px">join the waitlist</b>
+  <label for="n">your name</label><input id="n" maxlength="60" autocomplete="name" required>
+  <label for="e">your email</label><input id="e" type="email" maxlength="100" autocomplete="email" required>
+  <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="full" type="submit">join the waitlist</button><div id="msg"></div></form>
+</div>
+<div id="adm" hidden>
+ <div id="lg" class="card"><b style="font-size:18px">admin login</b>
+  <label for="au">username</label><input id="au" autocomplete="username"><label for="ap">password</label><input id="ap" type="password" autocomplete="current-password">
+  <button class="full" id="al">log in</button><div id="am" class="bad" style="text-align:center;margin-top:10px"></div></div>
+ <div id="dash" hidden></div>
+</div>
+</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,setDoc,getDocs,collection}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+/* paste the same config you used in index.html */
+const FB={apiKey:"AIzaSyCTobWbNq9NYAZQq3SijOgB2hUzs83gSEo",authDomain:"mint-d324b.firebaseapp.com",projectId:"mint-d324b",appId:"1:528484891079:web:eb605e64bbf657acc201e2"};
+/* launch moment: midnight Jan 1, 2027 in the visitor's own time zone */
+const LAUNCH=new Date(2027,0,1,0,0,0),DOM='@mintapp.user';
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OK=!FB.apiKey.startsWith('PASTE');let auth,db;if(OK){const a=initializeApp(FB);auth=getAuth(a);db=getFirestore(a)}
+const say=(t,bad)=>{const m=$('#msg');m.textContent=t;m.className=bad?'bad':''};
+function tick(){const d=LAUNCH-Date.now();if(d<=0){$('#cd').hidden=true;$('#go').hidden=false;$('#f').hidden=true;return}
+ const p=[[Math.floor(d/864e5),'days'],[Math.floor(d/36e5)%24,'hours'],[Math.floor(d/6e4)%60,'min'],[Math.floor(d/1e3)%60,'sec']];
+ $('#cd').innerHTML=p.map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');setTimeout(tick,1000)}
+tick();
+$('#f').onsubmit=async e=>{e.preventDefault();if($('#hp').value)return say("you're on the list!");
+ const n=$('#n').value.trim(),m=$('#e').value.trim().toLowerCase();
+ if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return say('please enter your name and a valid email',1);
+ if(!OK)return say('the waitlist is not set up yet',1);
+ try{await setDoc(doc(db,'waitlist',m),{name:n,email:m,t:Date.now()});say("you're on the list! we'll email you when mint. launches.");e.target.reset()}
+ catch(x){say(x.code=='permission-denied'?"you're already on the list!":'something went wrong, please try again',x.code!='permission-denied')}};
+/* ---------- admin view: yoursite/waitlist#admin ---------- */
+function admin(){$('#pub').hidden=true;$('#adm').hidden=false}
+if(location.hash=='#admin')admin();addEventListener('hashchange',()=>location.hash=='#admin'&&admin());
+$('#al').onclick=async()=>{const u=$('#au').value.trim().toLowerCase(),am=$('#am');am.textContent='';
+ if(!OK){am.textContent='firebase is not set up yet';return}
+ try{await signInWithEmailAndPassword(auth,u+DOM,$('#ap').value);const s=await getDocs(collection(db,'waitlist'));show(s.docs.map(d=>d.data()).sort((a,b)=>b.t-a.t))}
+ catch(x){am.textContent=x.code=='permission-denied'?'this account is not the admin':'wrong username or password'}};
+function show(L){$('#lg').hidden=true;const d=$('#dash');d.hidden=false;
+ const day=t=>{const x=new Date(t);return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()},today=day(Date.now()),days=[...Array(14)].map((_,i)=>today-(13-i)*864e5),cnt=days.map(t=>L.filter(r=>day(r.t)==t).length),mx=Math.max(1,...cnt);
+ d.innerHTML=`<div class="card"><div class="stats"><div><b>${L.length}</b>total</div><div><b>${cnt[13]}</b>today</div><div><b>${cnt.slice(7).reduce((a,b)=>a+b,0)}</b>last 7 days</div></div>
+ <div class="bars">${cnt.map((c,i)=>`<i style="height:${c/mx*100}%" title="${new Date(days[i]).toLocaleDateString()}: ${c}"></i>`).join('')}</div><div class="bl"><span>14 days ago</span><span>today</span></div></div>
+ <div class="card"><input id="q" placeholder="search name or email"><div class="row"><button id="cp">copy emails</button><button id="dl">download csv</button><button id="lo">log out</button></div><div class="list" id="ls"></div></div>`;
+ const draw=()=>{const q=$('#q').value.toLowerCase();$('#ls').innerHTML=L.filter(r=>(r.name+r.email).toLowerCase().includes(q)).map(r=>`<div class="r"><span><b>${E(r.name)}</b><br>${E(r.email)}</span><small>${new Date(r.t).toLocaleDateString()}</small></div>`).join('')||'<p>nobody yet</p>'};draw();$('#q').oninput=draw;
+ $('#cp').onclick=()=>navigator.clipboard.writeText(L.map(r=>r.email).join(', ')).then(()=>$('#cp').textContent='copied!');
+ $('#dl').onclick=()=>{const c=v=>'"'+(/^[=+\-@]/.test(v)?"'":'')+String(v).replace(/"/g,'""')+'"',csv='name,email,joined\n'+L.map(r=>[c(r.name),c(r.email),c(new Date(r.t).toISOString())].join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mint-waitlist.csv';a.click()};
+ $('#lo').onclick=()=>{signOut(auth);location.hash='';location.reload()}}
+</script></body></html>
